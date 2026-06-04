@@ -8,8 +8,7 @@ A comprehensive data exploration dashboard for personal streaming history.
 
 ## Preview Dashboard
 <p align="center">
-  <img src="./Assets/Screenshots1.png" width="45%" />
-  <img src="./Assets/Screenshots2.png" width="45%" />
+  <img src="Spotify Streaming Dashboard/Assets/Audio Analytics.jpeg" width="45%" />
 </p>
 
 ## Core Features
