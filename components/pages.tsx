@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { ENTER_DAYS, ENTER_PLAYS, LEAVE_DAYS } from "@/lib/analysis/loyalty";
 import { facts, finding } from "@/lib/findings";
 import { day, hour, month, num, pct, span } from "@/lib/format";
@@ -136,10 +137,10 @@ export function ObsessionsDetails() {
                   </button>
                   <span>{d.artists[d.tracks[o.track].artist]}</span>
                 </th>
-                <td>{day(o.peakFrom)}</td>
-                <td className="n">{o.peakPlays}</td>
-                <td className="n">{pct(o.peakPlays / o.total)}</td>
-                <td className="n">{o.cooldownDays === null ? "still going" : o.cooldownDays === 0 ? "under a day" : span(o.cooldownDays)}</td>
+                <td data-label="Peak began">{day(o.peakFrom)}</td>
+                <td className="n" data-label="Plays in 28 days">{o.peakPlays}</td>
+                <td className="n" data-label="Of all its plays">{pct(o.peakPlays / o.total)}</td>
+                <td className="n" data-label="Wore off after">{o.cooldownDays === null ? "still going" : o.cooldownDays === 0 ? "under a day" : span(o.cooldownDays)}</td>
               </tr>
             ))}
           </tbody>
@@ -150,8 +151,15 @@ export function ObsessionsDetails() {
 }
 
 function Curve({ l }: { l: Loyalty }) {
-  const W = 720;
-  const H = 300;
+  const svg = useRef<SVGSVGElement>(null);
+  const [W, setW] = useState(720);
+  useEffect(() => {
+    // Drawn at its real width, so the labels stay readable on a phone.
+    const ro = new ResizeObserver(([e]) => setW(Math.max(280, Math.round(e.contentRect.width))));
+    ro.observe(svg.current!.parentElement!);
+    return () => ro.disconnect();
+  }, []);
+  const H = W < 480 ? 240 : 300;
   const p = { l: 44, r: 12, t: 12, b: 30 };
   const max = Math.max(...l.spells.map((s) => s.days));
   const X = (x: number) => p.l + (x / max) * (W - p.l - p.r);
@@ -161,7 +169,7 @@ function Curve({ l }: { l: Loyalty }) {
   const back = [...l.curve].reverse().map((c, i, all) => `${i === 0 ? `L${X(max)} ${Y(c.lo)}` : `V${Y(c.lo)}`}H${X(i === all.length - 1 ? 0 : c.day)}`).join("");
   const every = max > 1500 ? 365 * 2 : max > 500 ? 365 : 90;
   return (
-    <svg className="curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of artists still in rotation by days since they entered. ${l.medianDays ? `Half are gone after ${span(l.medianDays)}.` : "More than half are still there at the end."}`}>
+    <svg ref={svg} className="curve" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Share of artists still in rotation by days since they entered. ${l.medianDays ? `Half are gone after ${span(l.medianDays)}.` : "More than half are still there at the end."}`}>
       {[0, 0.25, 0.5, 0.75, 1].map((s) => (
         <g key={s}>
           <line x1={p.l} x2={W - p.r} y1={Y(s)} y2={Y(s)} />
@@ -172,7 +180,7 @@ function Curve({ l }: { l: Loyalty }) {
       ))}
       {Array.from({ length: Math.floor(max / every) + 1 }, (_, i) => i * every).map((q) => (
         <text key={q} x={X(q)} y={H - 8} textAnchor={q ? "middle" : "start"}>
-          {q === 0 ? "enters rotation" : every >= 365 ? `${q / 365} ${q === 365 ? "year" : "years"}` : `${q} days`}
+          {q === 0 ? (W < 480 ? "start" : "enters rotation") : every >= 365 ? `${q / 365} ${q === 365 ? "year" : "years"}` : `${q} days`}
         </text>
       ))}
       <path className="band" d={step((c) => c.hi) + back + "Z"} />
@@ -262,12 +270,12 @@ export function RhythmDetails() {
                   <i style={{ background: kindColor(i) }} aria-hidden="true" />
                   {k.name}
                 </th>
-                <td className="n">{pct(k.share)}</td>
-                <td className="n">around {hour(Math.round(k.peakHour))}</td>
-                <td className="n">{Math.round(k.medianMinutes)} min</td>
-                <td className="n">{Math.round(k.tracks)}</td>
-                <td className="n">{pct(k.skipRate)}</td>
-                <td className="n">{pct(k.shuffle)}</td>
+                <td className="n" data-label="Share">{pct(k.share)}</td>
+                <td className="n" data-label="Usual start">around {hour(Math.round(k.peakHour))}</td>
+                <td className="n" data-label="Length">{Math.round(k.medianMinutes)} min</td>
+                <td className="n" data-label="Songs">{Math.round(k.tracks)}</td>
+                <td className="n" data-label="Skipped">{pct(k.skipRate)}</td>
+                <td className="n" data-label="Shuffled">{pct(k.shuffle)}</td>
               </tr>
             ))}
           </tbody>

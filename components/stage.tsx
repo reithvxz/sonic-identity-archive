@@ -193,10 +193,19 @@ export function Stage({ view }: { view: View }) {
   const shown = useRef<{ analysis: unknown; view: View; w: number } | null>(null);
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [flat, setFlat] = useState(false);
+  const [life, setLife] = useState(0);
 
   useEffect(() => {
+    const el = canvas.current!;
+    // Phones take the graphics context away from pages in the background. Start again on a fresh canvas.
+    const lost = (e: Event) => {
+      e.preventDefault();
+      gl.current?.stop();
+      setLife((n) => n + 1);
+    };
+    el.addEventListener("webglcontextlost", lost);
     try {
-      gl.current = new Renderer(canvas.current!);
+      gl.current = new Renderer(el);
     } catch {
       // A canvas that has handed out a WebGL context can't give a 2D one, so start over with a clean copy.
       gl.current = null;
@@ -206,10 +215,11 @@ export function Stage({ view }: { view: View }) {
     ro.observe(box.current!);
     return () => {
       ro.disconnect();
+      el.removeEventListener("webglcontextlost", lost);
       gl.current?.stop();
       shown.current = null;
     };
-  }, []);
+  }, [life]);
 
   const marks = useMemo(
     () => (data && analysis && size.w ? layout(view, data, analysis, size.w, size.h, focus) : null),
@@ -255,7 +265,7 @@ export function Stage({ view }: { view: View }) {
     const g = homeGeometry(analysis, size.w, size.h);
     r.center = [g.cx, g.cy];
     shown.current = { analysis, view, w: size.w };
-  }, [marks, analysis, view, size, flat]);
+  }, [marks, analysis, view, size, flat, life]);
 
   const setSpin = (v: number) => {
     if (!gl.current || !analysis) return;
@@ -345,10 +355,13 @@ export function Stage({ view }: { view: View }) {
         const k = find(...at(e));
         if (k >= 0) setFocus({ type: "artist", id: data.tracks[data.track[analysis.rows[k]]].artist });
       }}
-      onPointerCancel={() => (drag.current = null)}
+      onPointerCancel={() => {
+        drag.current = null;
+        hideTip();
+      }}
       onPointerLeave={hideTip}
     >
-      <canvas key={flat ? "2d" : "gl"} ref={canvas} aria-hidden="true" />
+      <canvas key={flat ? "2d" : `gl${life}`} ref={canvas} aria-hidden="true" />
       {data && analysis && size.w > 0 && <Axes view={view} w={size.w} h={size.h} spinner={spinner} />}
       <div ref={tip} className="tip" hidden aria-hidden="true">
         <strong />

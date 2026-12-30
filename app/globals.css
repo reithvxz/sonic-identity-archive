@@ -176,6 +176,29 @@ th { text-align: left; font-weight: inherit; }
   .index a { grid-template-columns: 1fr; }
   .eras > li:not(.key), .split, .split.even { grid-template-columns: minmax(0, 1fr); }
 }
+@media (max-width: 619px) {
+  .scroll { overflow: visible; }
+  .list { min-width: 0; }
+  .list, .list tbody, .list tr, .list th, .list td { display: block; }
+  .list thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .list tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .list th, .list td, .list td:last-child { border: 0; padding: 3px 0; }
+  .list td { display: flex; justify-content: space-between; gap: 16px; }
+  .list td::before { content: attr(data-label); color: var(--soft); }
+}
+@media (max-width: 859px), (pointer: coarse) {
+  .search input { font-size: 16px; } /* smaller text makes iPhones zoom in */
+  .brand { padding: 8px 0; }
+  .top nav a { padding: 9px 0; }
+  .btn.small { padding: 11px 16px; }
+  .link, .name { padding: 9px 0; }
+  .songs li { padding: 0; align-items: center; }
+  .detail .close { width: 44px; height: 44px; top: 8px; right: 8px; }
+  .range input { height: 32px; bottom: -16px; left: -8px; width: calc(100% + 16px); }
+  .range input::-webkit-slider-thumb { width: 26px; height: 26px; margin: 0; }
+  .range input::-moz-range-thumb { width: 26px; height: 26px; }
+  .range p { margin-top: 20px; align-items: baseline; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
 }

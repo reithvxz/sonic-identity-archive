@@ -1,5 +1,7 @@
 # Sonic Identity
 
+**Live:** https://sonic-identity-taupe.vercel.app
+
 Turns a full Spotify listening history into the story of your taste: when it changed, which songs you wore out, which artists stayed, and how you listen through the week. Everything runs in the browser, so the file never leaves your device.
 
 ![Four years of listening drawn as one spiral, one turn per year](docs/home.png)
